@@ -6,7 +6,10 @@ import {
   ModalHeader,
   ModalBody,
   ModalFooter,
+  ModalCloseButton,
   Button,
+  FormControl,
+  FormLabel,
   Input,
   Text,
 } from '@chakra-ui/react';
@@ -22,16 +25,16 @@ const Modals = ({
   onSave,                      
 }) => {
   const [nome, setNome] = useState('');
-  // Se itemAtual mudar ou quando for editar/adicionar, atualiza o valor do input:
+
   useEffect(() => {
-    if (itemAtual && (isEditOpen || (!isEditOpen && !isAddOpen))) {
-      setNome(itemAtual.nome || '');
+    if (itemAtual && isEditOpen) {
+      setNome(itemAtual.unidade || itemAtual.cargo || itemAtual.servico || itemAtual.sistema || '');
     } else {
       setNome('');
     }
   }, [itemAtual, isEditOpen, isAddOpen]);
+
   const handleSave = () => {
-    // Chama a função onSave com o valor do input (no caso de exclusão, esse valor pode ser ignorado)
     onSave(nome);
     onClose();
   };
@@ -45,18 +48,22 @@ const Modals = ({
       {isAddOpen && (
         <Modal isOpen={isAddOpen} onClose={onClose}>
           <ModalOverlay />
-          <ModalContent>
+          <ModalContent borderRadius="lg">
             <ModalHeader>Adicionar {tipoAtual}</ModalHeader>
+            <ModalCloseButton />
             <ModalBody>
-              <Text>Digite o nome do {tipoAtual}:</Text>
+              <FormControl>
+                <FormLabel>Nome</FormLabel>
               <Input
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
                 placeholder={`Nome do ${tipoAtual}`}
+                  minH="44px"
               />
+              </FormControl>
             </ModalBody>
             <ModalFooter>
-              <Button colorScheme="green" onClick={handleSave}>
+              <Button colorScheme="teal" onClick={handleSave} isDisabled={!nome.trim()}>
                 Adicionar
               </Button>
               <Button onClick={onClose} ml={3}>
@@ -69,18 +76,22 @@ const Modals = ({
       {isEditOpen && (
         <Modal isOpen={isEditOpen} onClose={onClose}>
           <ModalOverlay />
-          <ModalContent>
+          <ModalContent borderRadius="lg">
             <ModalHeader>Editar {tipoAtual}</ModalHeader>
+            <ModalCloseButton />
             <ModalBody>
-              <Text>Editar nome do {tipoAtual}:</Text>
+              <FormControl>
+                <FormLabel>Nome</FormLabel>
               <Input
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
                 placeholder={`Nome do ${tipoAtual}`}
+                  minH="44px"
               />
+              </FormControl>
             </ModalBody>
             <ModalFooter>
-              <Button colorScheme="blue" onClick={handleSave}>
+              <Button colorScheme="teal" onClick={handleSave} isDisabled={!nome.trim()}>
                 Salvar
               </Button>
               <Button onClick={onClose} ml={3}>
@@ -93,10 +104,11 @@ const Modals = ({
       {isDeleteOpen && (
         <Modal isOpen={isDeleteOpen} onClose={onClose}>
           <ModalOverlay />
-          <ModalContent>
+          <ModalContent borderRadius="lg">
             <ModalHeader>Excluir {tipoAtual}</ModalHeader>
+            <ModalCloseButton />
             <ModalBody>
-              <Text>Tem certeza de que deseja excluir este {tipoAtual}?</Text>
+              <Text>Confirma a exclusão deste item?</Text>
             </ModalBody>
             <ModalFooter>
               <Button colorScheme="red" onClick={handleSave}>

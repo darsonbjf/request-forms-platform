@@ -1,5 +1,5 @@
 import { AttachmentIcon } from '@chakra-ui/icons';
-import { Button, FormControl, FormLabel, Input } from '@chakra-ui/react';
+import { Button, FormControl, FormLabel, Input, Text } from '@chakra-ui/react';
 
 export function FileUploadField({
   accept,
@@ -15,7 +15,9 @@ export function FileUploadField({
 
   return (
     <FormControl mt={4} isRequired>
-      <FormLabel>{label}</FormLabel>
+      <FormLabel color="gray.700" fontSize="sm" fontWeight="600">
+        {label}
+      </FormLabel>
       <Input
         id={inputId}
         type="file"
@@ -29,24 +31,26 @@ export function FileUploadField({
         as="label"
         htmlFor={inputId}
         leftIcon={<AttachmentIcon />}
-        colorScheme="blue"
+        colorScheme="teal"
         variant="outline"
-        size="lg"
-        border="5px dashed"
-        borderColor={borderColor || 'gray.300'}
+        size="md"
+        minH="52px"
+        border="1px dashed"
+        borderColor={borderColor || 'gray.400'}
         borderRadius="md"
         cursor="pointer"
-        _hover={{ bg: 'blue.50', borderColor: 'blue.400' }}
-        _active={{ bg: 'blue.100' }}
+        _hover={{ bg: 'teal.50', borderColor: 'teal.500' }}
+        _active={{ bg: 'teal.100' }}
         display="flex"
         alignItems="center"
-        justifyContent="center"
-        p={6}
-        boxShadow="sm"
+        justifyContent="flex-start"
+        px={4}
         whiteSpace="normal"
         width="100%"
       >
-        {fileName || buttonText}
+        <Text noOfLines={2} textAlign="left">
+          {fileName || buttonText}
+        </Text>
       </Button>
     </FormControl>
   );

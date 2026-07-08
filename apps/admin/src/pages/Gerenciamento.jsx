@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Button, VStack, useToast, Flex } from '@chakra-ui/react';
+import { Box, useToast, Flex, Heading, Text, Tabs, TabList, TabPanels, Tab, TabPanel } from '@chakra-ui/react';
 import Header from '../shared/components/Header';
 import Sidebar from '../shared/components/Sidebar';
 import BoxManagement from '../shared/components/BoxManagement';
@@ -13,27 +13,23 @@ import {
 
 const Gerenciamento = () => {
   const [dados, setDados] = useState({ unidades: [], cargos: [], servicos: [], sistemas: [] });
-  const [searchTerm, setSearchTerm] = useState('');
-  const [activeSections, setActiveSections] = useState([]);
   const toast = useToast();
 
-  const handleAdd = async (section) => {
-    const novoNome = window.prompt(`Digite o nome do novo ${section.slice(0, -1)}`);
-    if (!novoNome) return;
+  const handleAdd = async (section, novoNome) => {
+    if (!novoNome?.trim()) return;
     try {
-      let response;
       switch (section) {
         case 'cargos':
-          response = await createCargo({ cargo: novoNome });
+          await createCargo({ cargo: novoNome.trim() });
           break;
         case 'unidades':
-          response = await createUnidade({ unidade: novoNome });
+          await createUnidade({ unidade: novoNome.trim() });
           break;
         case 'servicos':
-          response = await createServico({ servico: novoNome });
+          await createServico({ servico: novoNome.trim() });
           break;
         case 'sistemas':
-          response = await createSistema({ sistema: novoNome });
+          await createSistema({ sistema: novoNome.trim() });
           break;
         default:
           return;
@@ -56,20 +52,18 @@ const Gerenciamento = () => {
   };
 
   const handleEdit = async (item) => {
-    const novoNome = window.prompt("Digite o novo nome", item.cargo || item.unidade || item.servico || item.sistema);
-    if (!novoNome) return;
     try {
       if (item.cargo) {
-        await updateCargo(item.id, { cargo: novoNome });
+        await updateCargo(item.id, { cargo: item.cargo.trim() });
         fetchData('cargos');
       } else if (item.unidade) {
-        await updateUnidade(item.id, { unidade: novoNome });
+        await updateUnidade(item.id, { unidade: item.unidade.trim() });
         fetchData('unidades');
       } else if (item.servico) {
-        await updateServico(item.id, { servico: novoNome });
+        await updateServico(item.id, { servico: item.servico.trim() });
         fetchData('servicos');
       } else if (item.sistema) {
-        await updateSistema(item.id, { sistema: novoNome });
+        await updateSistema(item.id, { sistema: item.sistema.trim() });
         fetchData('sistemas');
       }
       toast({
@@ -89,7 +83,6 @@ const Gerenciamento = () => {
   };
 
   const handleDelete = async (item) => {
-    if (!window.confirm("Tem certeza que deseja excluir este item?")) return;
     try {
       if (item.cargo) {
         await deleteCargo(item.id);
@@ -151,58 +144,49 @@ const Gerenciamento = () => {
     }
   };
 
-  const toggleSection = (section) => {
-    if (!activeSections.includes(section)) {
-      fetchData(section);
-    }
-    setActiveSections(prev =>
-      prev.includes(section)
-        ? prev.filter(s => s !== section)
-        : [...prev, section]
-    );
-  };
+  useEffect(() => {
+    ['cargos', 'unidades', 'servicos', 'sistemas'].forEach(fetchData);
+  }, []);
+
+  const sections = ['cargos', 'unidades', 'servicos', 'sistemas'];
 
   return (
-    <Flex>
-      {/* Sidebar */}
+    <Flex bg="gray.100" minH="100vh">
       <Sidebar />
-
-      {/* Conteúdo principal */}
-      <Box flex="1" minH="100vh" bg="#f0f2f5">
-        <Header mb={5} />
-        <Box mt={10} bg="white" p={6} borderRadius="lg" boxShadow="lg" width="90%" maxWidth="650px" mx="auto">
-          <VStack spacing={4} align="stretch">
-            {['cargos', 'unidades', 'servicos', 'sistemas'].map(section => (
-              <Box
-                key={section}
-                p={5}
-                borderRadius="lg"
-                boxShadow="md"
-                bg="white"
-                textAlign="center"
-                cursor="pointer"
-                _hover={{ boxShadow: "lg", transform: "scale(1.05)" }}
-              >
-                <Button
-                  colorScheme="blue"
-                  width="100%"
-                  onClick={() => toggleSection(section)}
-                >
-                  Gerenciar {section}
-                </Button>
-                {activeSections.includes(section) && (
+      <Box flex="1" minW={0}>
+        <Header title="Catálogos" subtitle="Dados usados no formulário público" />
+        <Box px={{ base: 4, md: 8 }} py={{ base: 6, md: 8 }}>
+          <Heading as="h2" size="lg" color="gray.900" mb={2}>
+            Catálogos do formulário
+          </Heading>
+          <Text color="gray.600" mb={6}>
+            Mantenha as opções usadas por cargos, unidades, serviços e sistemas.
+          </Text>
+          <Box bg="white" border="1px solid" borderColor="gray.200" borderRadius="lg" p={{ base: 3, md: 5 }}>
+            <Tabs colorScheme="teal" variant="enclosed" isLazy>
+              <TabList overflowX="auto" overflowY="hidden">
+                {sections.map((section) => (
+                  <Tab key={section} textTransform="capitalize" whiteSpace="nowrap">
+                    {section}
+                  </Tab>
+                ))}
+              </TabList>
+              <TabPanels pt={4}>
+                {sections.map((section) => (
+                  <TabPanel key={section} px={0}>
                   <BoxManagement
-                    titulo={`${section}`}
+                    titulo={section}
                     dados={dados[section]}
-                    onSearch={setSearchTerm}
+                    onSearch={() => {}}
                     onEdit={handleEdit}
                     onDelete={handleDelete}
-                    onAdd={() => handleAdd(section)}
+                    onAdd={(nome) => handleAdd(section, nome)}
                   />
-                )}
-              </Box>
-            ))}
-          </VStack>
+                  </TabPanel>
+                ))}
+              </TabPanels>
+            </Tabs>
+          </Box>
         </Box>
       </Box>
     </Flex>

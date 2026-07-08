@@ -10,8 +10,10 @@ import {
   Heading,
   Alert,
   AlertIcon,
+  Text,
   VStack,
 } from "@chakra-ui/react";
+import { FiLogIn } from "react-icons/fi";
 
 function Login({ setUser }) {
   const [username, setUsername] = useState("");
@@ -63,17 +65,29 @@ function Login({ setUser }) {
   };
 
   return (
-    <Box display="flex" alignItems="center" justifyContent="center" height="100vh" bg="#f0f2f5" fontFamily="Arial, sans-serif">
-      <VStack spacing={4} width="300px">
-        <Heading as="h2" size="lg" textAlign="center" color="#333">Login</Heading>
-        <Box p={5} bg="white" borderRadius="md" boxShadow="md" width="100%">
+    <Box minH="100vh" bg="gray.100" display="flex" alignItems="center" justifyContent="center" px={4}>
+      <Box
+        bg="white"
+        border="1px solid"
+        borderColor="gray.200"
+        borderRadius="lg"
+        boxShadow="sm"
+        width="100%"
+        maxW="380px"
+        overflow="hidden"
+      >
+        <Box bg="gray.900" color="white" px={6} py={5}>
+          <Heading as="h1" size="md">Painel administrativo</Heading>
+          <Text color="gray.300" fontSize="sm" mt={1}>Request Forms Platform</Text>
+        </Box>
+        <VStack spacing={4} align="stretch" p={6}>
           <FormControl isRequired>
-            <FormLabel htmlFor="username">Usuário</FormLabel>
-            <Input id="username" type="text" placeholder="Usuário" value={username} onChange={(e) => setUsername(e.target.value)} />
+            <FormLabel htmlFor="username" fontSize="sm" fontWeight="600">Usuário</FormLabel>
+            <Input id="username" type="text" placeholder="Usuário" minH="44px" value={username} onChange={(e) => setUsername(e.target.value)} />
           </FormControl>
-          <FormControl isRequired mt={4}>
-            <FormLabel htmlFor="password">Senha</FormLabel>
-            <Input id="password" type="password" placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <FormControl isRequired>
+            <FormLabel htmlFor="password" fontSize="sm" fontWeight="600">Senha</FormLabel>
+            <Input id="password" type="password" placeholder="Senha" minH="44px" value={password} onChange={(e) => setPassword(e.target.value)} />
           </FormControl>
           {error && (
             <Alert status="error" mt={4}>
@@ -81,11 +95,20 @@ function Login({ setUser }) {
               {error}
             </Alert>
           )}
-          <Button mt={4} colorScheme="blue" onClick={handleLogin} width="full" isDisabled={loading}>
+          <Button
+            colorScheme="teal"
+            leftIcon={<FiLogIn />}
+            onClick={handleLogin}
+            width="full"
+            minH="44px"
+            isDisabled={loading}
+            isLoading={loading}
+            loadingText="Entrando"
+          >
             {loading ? "Entrando..." : "Entrar"}
           </Button>
-        </Box>
-      </VStack>
+        </VStack>
+      </Box>
     </Box>
   );
 }

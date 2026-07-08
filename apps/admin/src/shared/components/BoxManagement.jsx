@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { 
-  Box, Heading, VStack, Text, Flex, IconButton, Input, Select, Button 
+  Box, Heading, VStack, Text, Flex, IconButton, Input, Select, Button
 } from '@chakra-ui/react';
-import { EditIcon, DeleteIcon, AddIcon } from '@chakra-ui/icons';
+import { DeleteIcon, AddIcon } from '@chakra-ui/icons';
+import { FiEdit2 } from 'react-icons/fi';
 import Modals from './Modals';
+
 const BoxManagement = ({ titulo, dados, onSearch, onEdit, onDelete, onAdd }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -18,7 +20,7 @@ const BoxManagement = ({ titulo, dados, onSearch, onEdit, onDelete, onAdd }) => 
       .toLowerCase()
       .includes(searchTerm.toLowerCase())
   );
-  const totalPages = Math.ceil(filteredItems.length / itemsPerPage);
+  const totalPages = Math.max(Math.ceil(filteredItems.length / itemsPerPage), 1);
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentItems = filteredItems.slice(indexOfFirstItem, indexOfLastItem);
@@ -67,24 +69,29 @@ const BoxManagement = ({ titulo, dados, onSearch, onEdit, onDelete, onAdd }) => 
     <>
       <Box 
         bg="white" 
-        p={[3, 4, 5]} 
-        borderRadius="lg" 
-        boxShadow="lg" 
-        width={["95%", "90%", "80%"]} 
-        maxWidth="800px"
+        p={{ base: 4, md: 5 }}
+        borderRadius="lg"
+        border="1px solid"
+        borderColor="gray.200"
+        width="100%"
         mx="auto"
-        my={4}
       >
-        <Flex justifyContent="space-between" alignItems="center" mb={4}>
-          <Heading size="md">{titulo}</Heading>
-          <IconButton
-            icon={<AddIcon />}
-            colorScheme="green"
+        <Flex justifyContent="space-between" alignItems={{ base: 'stretch', sm: 'center' }} gap={3} mb={4} flexDirection={{ base: 'column', sm: 'row' }}>
+          <Box>
+            <Heading size="sm" color="gray.900" textTransform="capitalize">{titulo}</Heading>
+            <Text color="gray.500" fontSize="sm">{filteredItems.length} registros</Text>
+          </Box>
+          <Button
+            leftIcon={<AddIcon />}
+            colorScheme="teal"
             onClick={handleAddClick}
-            aria-label="Adicionar"
-          />
+            alignSelf={{ base: 'stretch', sm: 'auto' }}
+          >
+            Adicionar
+          </Button>
         </Flex>
-        <VStack spacing={4} width="100%">
+        <VStack spacing={3} width="100%">
+          <Flex width="100%" align="stretch" gap={3} flexDirection={{ base: 'column', md: 'row' }}>
           <Input
             placeholder="Pesquisar..."
             value={searchTerm}
@@ -92,6 +99,7 @@ const BoxManagement = ({ titulo, dados, onSearch, onEdit, onDelete, onAdd }) => 
               setSearchTerm(e.target.value);
               onSearch(e.target.value);
             }}
+              minH="44px"
           />
           <Select 
             value={itemsPerPage} 
@@ -99,28 +107,35 @@ const BoxManagement = ({ titulo, dados, onSearch, onEdit, onDelete, onAdd }) => 
               setItemsPerPage(Number(e.target.value));
               setCurrentPage(1);
             }}
+              maxW={{ base: '100%', md: '180px' }}
+              minH="44px"
           >
             <option value={5}>5 por página</option>
             <option value={10}>10 por página</option>
             <option value={20}>20 por página</option>
           </Select>
-          <VStack spacing={2} align="stretch" width="100%" minHeight="300px">
+          </Flex>
+          <VStack spacing={2} align="stretch" width="100%" minHeight="220px">
             {currentItems.map((item, index) => (
               <Flex
                 key={index}
                 p={3}
                 bg="gray.50"
                 borderRadius="md"
+                border="1px solid"
+                borderColor="gray.200"
                 justifyContent="space-between"
                 alignItems="center"
+                gap={3}
                 _hover={{ bg: "gray.100" }}
                 transition="background 0.2s"
               >
-                <Text>{item.unidade || item.cargo || item.servico || item.sistema}</Text>
+                <Text fontWeight="600" color="gray.800" noOfLines={2}>{item.unidade || item.cargo || item.servico || item.sistema}</Text>
                 <Flex>
                   <IconButton
-                    icon={<EditIcon />}
-                    colorScheme="blue"
+                    icon={<FiEdit2 />}
+                    colorScheme="teal"
+                    variant="ghost"
                     size="sm"
                     mr={2}
                     onClick={() => handleEditClick(item)}
@@ -129,6 +144,7 @@ const BoxManagement = ({ titulo, dados, onSearch, onEdit, onDelete, onAdd }) => 
                   <IconButton
                     icon={<DeleteIcon />}
                     colorScheme="red"
+                    variant="ghost"
                     size="sm"
                     onClick={() => handleDeleteClick(item)}
                     aria-label="Excluir"
@@ -136,6 +152,11 @@ const BoxManagement = ({ titulo, dados, onSearch, onEdit, onDelete, onAdd }) => 
                 </Flex>
               </Flex>
             ))}
+            {currentItems.length === 0 && (
+              <Box border="1px dashed" borderColor="gray.300" borderRadius="md" p={6} textAlign="center">
+                <Text color="gray.500">Nenhum registro encontrado.</Text>
+              </Box>
+            )}
           </VStack>
           <Flex 
             justifyContent="center" 
@@ -148,7 +169,7 @@ const BoxManagement = ({ titulo, dados, onSearch, onEdit, onDelete, onAdd }) => 
               <Button
                 key={i + 1}
                 size="sm"
-                colorScheme={currentPage === i + 1 ? "blue" : "gray"}
+                colorScheme={currentPage === i + 1 ? "teal" : "gray"}
                 onClick={() => paginate(i + 1)}
                 minW="40px"
               >

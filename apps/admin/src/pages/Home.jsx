@@ -1,7 +1,7 @@
 import React from 'react';
-import { Box, SimpleGrid, Text, VStack, Icon, Flex } from '@chakra-ui/react';
+import { Box, SimpleGrid, Text, VStack, Icon, Flex, Heading } from '@chakra-ui/react';
 import { useNavigate } from 'react-router-dom';
-import { FaUser, FaFileInvoiceDollar, FaFileAlt } from 'react-icons/fa';
+import { FiClipboard, FiDatabase } from 'react-icons/fi';
 import Sidebar from '../shared/components/Sidebar';
 import Header from '../shared/components/Header';
 
@@ -9,35 +9,44 @@ const Home = () => {
   const navigate = useNavigate();
 
   const items = [
-    { icon: FaUser, label: "Painel Administrativo", route: "/admin" },
-    { icon: FaFileAlt, label: "Gerenciamento", route: "/gerenciamento" },
-    { icon: FaFileAlt, label: "Painel", route: "/teste" },
+    { icon: FiClipboard, label: "Solicitações", route: "/teste" },
+    { icon: FiDatabase, label: "Catálogos", route: "/gerenciamento" },
   ];
 
   return (
-    <Flex>
+    <Flex bg="gray.100" minH="100vh">
       <Sidebar />
-
-      <Box flex="1" minH="100vh" bg="#f0f2f5">
-      <Header mb={5} />
-
-        <Box p={5} display="flex" flexDirection="column" alignItems="center">
-          <SimpleGrid columns={[1, 2, 3]} spacing={20} mt={20}>
+      <Box flex="1" minW={0}>
+        <Header title="Início" subtitle="Painel administrativo" />
+        <Box px={{ base: 4, md: 8 }} py={{ base: 6, md: 8 }}>
+          <Heading as="h2" size="lg" color="gray.900" mb={2}>
+            Operações
+          </Heading>
+          <Text color="gray.600" mb={6}>
+            Acesse as áreas de trabalho do painel.
+          </Text>
+          <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} maxW="760px">
             {items.map((item, index) => (
               <Box
                 key={index}
+                as="button"
+                type="button"
                 p={5}
                 borderRadius="lg"
-                boxShadow="md"
                 bg="white"
-                textAlign="center"
+                border="1px solid"
+                borderColor="gray.200"
+                textAlign="left"
                 cursor="pointer"
                 onClick={() => navigate(item.route)}
-                _hover={{ boxShadow: "lg", transform: "scale(1.05)" }}
+                _hover={{ borderColor: "teal.300", boxShadow: "sm" }}
+                _focusVisible={{ outline: "2px solid", outlineColor: "teal.500" }}
               >
-                <VStack spacing={3}>
-                  <Icon as={item.icon} boxSize={10} />
-                  <Text fontWeight="bold">{item.label}</Text>
+                <VStack spacing={3} align="flex-start">
+                  <Box bg="teal.50" color="teal.700" borderRadius="md" p={3}>
+                    <Icon as={item.icon} boxSize={5} />
+                  </Box>
+                  <Text fontWeight="700" color="gray.900">{item.label}</Text>
                 </VStack>
               </Box>
             ))}

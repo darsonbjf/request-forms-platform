@@ -40,6 +40,7 @@ const getAllRequires = async (req, res) => {
       emailFuncional: item.emailFuncional,
       contato: item.contato,
       observacao: item.observacao,
+      chamadoId: item.chamadoId,
       unidade: item.unidade ? item.unidade.unidade : null,
       cargo: item.cargo ? item.cargo.cargo : null,
       sistema: item.sistemaServico?.sistema?.sistema || null,
