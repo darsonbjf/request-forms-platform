@@ -1,0 +1,73 @@
+name: Validate Request Forms Platform
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Build, test and security checks
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://forms_user:forms_password@localhost:5432/forms?schema=forms
+      JWT_SECRET: ci-only-secret
+      TRIVY_IMAGE: ghcr.io/aquasecurity/trivy@sha256:be1190afcb28352bfddc4ddeb71470835d16462af68d310f9f4bca710961a41e
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: |
+            apps/api/package-lock.json
+            apps/web/package-lock.json
+            apps/admin/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm ci --prefix apps/api
+          npm ci --prefix apps/web
+          npm ci --prefix apps/admin
+
+      - name: Validate Prisma schema
+        run: npm run prisma:validate
+
+      - name: Run API tests
+        run: npm run test:api
+
+      - name: Build frontends
+        run: npm run build
+
+      - name: Validate Docker Compose files
+        run: |
+          if docker compose version >/dev/null 2>&1; then
+            compose="docker compose"
+          else
+            compose="docker-compose"
+          fi
+          $compose -f docker-compose.yml config >/dev/null
+          $compose -f docker-compose-dev.yml config >/dev/null
+
+      - name: Build Docker images
+        run: TAG=ci REGISTRY_NAMESPACE=local ./scripts/build-images.sh
+
+      - name: Check sensitive files
+        run: ./scripts/check-sensitive-files.sh
+
+      - name: Check public readiness
+        run: ./scripts/check-public-readiness.sh
+
+      - name: Run Trivy filesystem scan
+        run: >-
+          docker run --rm -v "$PWD:/workspace" -w /workspace "$TRIVY_IMAGE"
+          fs --scanners misconfig,secret --severity HIGH,CRITICAL --exit-code 1
+          --no-progress --skip-dirs .git --skip-dirs node_modules --skip-dirs dist .

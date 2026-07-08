@@ -10,11 +10,16 @@ COPY . .
 
 RUN npm run build
 
-FROM nginx:alpine
+FROM nginxinc/nginx-unprivileged:alpine
 
-COPY ./nginx.config/nginx.conf /etc/nginx/nginx.conf
+COPY ./nginx.config/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /front/dist /usr/share/nginx/html
 
-EXPOSE 80
+USER 101
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]

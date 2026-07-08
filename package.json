@@ -11,6 +11,10 @@
     "dev:backend": "npm --prefix apps/api run dev",
     "dev:user": "npm --prefix apps/web run dev",
     "dev:admin": "npm --prefix apps/admin run dev",
+    "test": "npm run test:api",
+    "test:api": "npm --prefix apps/api test",
+    "validate": "npm run prisma:validate && npm run test && npm run build",
+    "docker:build": "./scripts/build-images.sh",
     "prisma:generate": "npm --prefix apps/api run prisma:generate",
     "prisma:validate": "npm --prefix apps/api run prisma:validate"
   }

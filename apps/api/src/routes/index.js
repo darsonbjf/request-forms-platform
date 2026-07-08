@@ -12,15 +12,16 @@ import requirementsRoutes from '../modules/public/routes/requirementsRoutes.js';
 import uploadRoutes from '../modules/public/routes/uploadRoutes.js';
 import captchaRoutes from '../modules/public/routes/captchaRoutes.js';
 import { authMiddleware } from '../middlewares/authMiddleware.js';
+import { registerHealthRoutes } from './healthRoutes.js';
 
 export function registerRoutes(app, apiPrefix = '') {
   app.get(`${apiPrefix}/`, (req, res) => {
     res.send('Servidor rodando com sucesso.');
   });
 
-  app.get(`${apiPrefix}/health`, (req, res) => {
-    res.json({ status: 'ok' });
-  });
+  if (apiPrefix) {
+    registerHealthRoutes(app, apiPrefix);
+  }
 
   app.use(`${apiPrefix}/public`, positionGetForm);
   app.use(`${apiPrefix}/admin`, loginRoutes);

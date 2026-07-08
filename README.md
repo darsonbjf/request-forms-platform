@@ -1,5 +1,10 @@
 # Request Forms Platform
 
+[![Validate Request Forms Platform](https://github.com/darsonbjf/request-forms-platform/actions/workflows/validate.yml/badge.svg)](https://github.com/darsonbjf/request-forms-platform/actions/workflows/validate.yml)
+[![Node.js](https://img.shields.io/badge/Node.js-20.x-339933?logo=node.js&logoColor=fff)](https://nodejs.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=fff)](https://www.postgresql.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 Aplicação full-stack para coleta e gestão de solicitações via formulário. O
 projeto contém um frontend público, um painel administrativo e uma API Node.js
 com Prisma e PostgreSQL.
@@ -7,6 +12,10 @@ com Prisma e PostgreSQL.
 Projeto criado e publicado originalmente em dezembro de 2024. Atualmente, esta
 versão foi adaptada para portfólio, com arquitetura reorganizada, documentação
 pública e remoção de credenciais, dumps e referências de ambiente interno.
+
+O objetivo atual deste repositório é servir como aplicação de referência para
+um fluxo DevOps end-to-end: build, teste, imagem Docker, scan de segurança,
+deploy Kubernetes/GitOps e observabilidade.
 
 ## Componentes
 
@@ -16,6 +25,19 @@ pública e remoção de credenciais, dumps e referências de ambiente interno.
 - `infra/observability/`: configurações opcionais de métricas, logs e tracing.
 - `scripts/`: automações auxiliares para imagens e deploy local.
 - `docker-compose-dev.yml`: ambiente local com PostgreSQL, backend e frontends.
+
+## O que este projeto demonstra
+
+- Aplicação full-stack containerizada com frontend público, painel admin e API.
+- API Express com Prisma, PostgreSQL, autenticação JWT, upload de anexos e seed
+  administrativo opcional.
+- Endpoints operacionais para liveness, readiness e métricas Prometheus.
+- Dockerfiles separados para API, web e admin, com `.dockerignore` e
+  healthchecks.
+- CI com instalação, validação Prisma, testes de API, build frontend, Docker
+  Compose config, build de imagens e Trivy.
+- Checks locais para bloquear `.env`, secrets, dumps, chaves e marcadores
+  internos antes de publicar.
 
 ## Segurança para uso público
 
@@ -80,10 +102,14 @@ npm run dev
 Na raiz:
 
 ```bash
+npm run validate
 npm run build
+npm run test:api
 npm run build:user
 npm run build:admin
 npm run prisma:validate
+make public-check
+make security-check
 ```
 
 Build das imagens Docker:
@@ -91,6 +117,17 @@ Build das imagens Docker:
 ```bash
 REGISTRY_NAMESPACE=seu-usuario TAG=latest ./scripts/build-images.sh
 ```
+
+## Endpoints Operacionais
+
+Com `API_PREFIX=/forms`, a API expõe:
+
+- `GET /livez`: liveness sem dependência externa.
+- `GET /health`: health básico.
+- `GET /readyz`: readiness com checagem de banco via Prisma.
+- `GET /metrics`: métricas Prometheus.
+- `GET /forms/health`, `/forms/livez` e `/forms/readyz`: equivalentes com
+  prefixo para compatibilidade com ingress/API gateway.
 
 ## Variáveis Importantes
 
@@ -112,4 +149,11 @@ Antes de publicar:
    versionados.
 2. Rode `npm run build`.
 3. Rode `npm run prisma:validate`.
-4. Faça uma varredura por IPs, domínios internos e segredos.
+4. Rode `npm run test:api`.
+5. Rode `make public-check`.
+6. Rode `make security-check`, quando Docker estiver disponível.
+
+## Evidências
+
+Consulte [docs/evidence.md](docs/evidence.md) para a lista de validações
+reproduzíveis e para o papel deste projeto no demo DevOps end-to-end.

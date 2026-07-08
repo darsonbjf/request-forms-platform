@@ -9,4 +9,4 @@ scrape_configs:
   - job_name: forms-api
     metrics_path: /metrics
     static_configs:
-      - targets: ["backend:3001"]
+      - targets: ["api:3001"]

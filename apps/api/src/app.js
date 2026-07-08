@@ -4,6 +4,7 @@ import cors from 'cors';
 import { env, getCorsOrigins } from './config/env.js';
 import { observeHttpRequests, exposeMetricsEndpoint } from './telemetry.js';
 import { registerRoutes } from './routes/index.js';
+import { registerHealthRoutes } from './routes/healthRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -23,6 +24,7 @@ export function createApp() {
   app.use(express.urlencoded({ extended: true }));
   app.use(observeHttpRequests);
 
+  registerHealthRoutes(app);
   app.get('/metrics', exposeMetricsEndpoint);
 
   registerRoutes(app, env.apiPrefix);

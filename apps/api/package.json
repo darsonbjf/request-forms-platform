@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
+    "test": "node --test src/app.test.js",
     "prisma:generate": "DATABASE_URL=${DATABASE_URL:-postgresql://forms_user:forms_password@localhost:5432/forms?schema=forms} prisma generate",
     "prisma:migrate": "prisma migrate deploy",
     "prisma:validate": "DATABASE_URL=${DATABASE_URL:-postgresql://forms_user:forms_password@localhost:5432/forms?schema=forms} prisma validate",
