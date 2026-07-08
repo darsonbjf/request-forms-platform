@@ -13,6 +13,7 @@ datasource db {
 model Unidade {
   id          Int          @id @default(autoincrement())
   unidade     String       @db.VarChar(100)
+  pessoas     Pessoa[]
   requisicoes Requisicao[]
 
   @@schema("forms")
@@ -21,6 +22,7 @@ model Unidade {
 model Cargo {
   id          Int          @id @default(autoincrement())
   cargo       String?      @db.VarChar(40)
+  pessoas     Pessoa[]
   sistemasServicos SistemasServico[]
   requisicoes Requisicao[]
 
@@ -91,6 +93,27 @@ model Anexo {
 
   requisicoes Requisicao[] @relation("RequisicoesAnexo")
   requisicoes2 Requisicao[] @relation("RequisicoesAnexo2")
+
+  @@schema("forms")
+}
+
+model Pessoa {
+  id              Int      @id @default(autoincrement())
+  cpf             String   @unique @db.VarChar(14)
+  nomeCompleto    String   @db.VarChar(200)
+  dataNascimento  DateTime
+  emailPessoal    String?  @db.VarChar(150)
+  emailFuncional  String   @db.VarChar(150)
+  matricula       String   @unique @db.VarChar(8)
+  contato         String?  @db.VarChar(17)
+  observacao      String?  @db.VarChar(100)
+  unidadeId       Int?
+  cargoId         Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  unidade Unidade? @relation(fields: [unidadeId], references: [id])
+  cargo   Cargo?   @relation(fields: [cargoId], references: [id])
 
   @@schema("forms")
 }
