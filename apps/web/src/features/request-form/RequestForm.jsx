@@ -314,18 +314,13 @@ const RequestForm = () => {
             </ModalContent>
           </Modal>
 
-          <Box mt={16} display="flex" justifyContent="center" alignItems="center">
-            {captchaEnabled ? (
+          {captchaEnabled && (
+            <Box mt={16} display="flex" justifyContent="center" alignItems="center">
               <ReCAPTCHA
                 sitekey={RECAPTCHA_SITE_KEY}
                 onChange={onCaptchaChange} />
-            ) : (
-              <Alert status="warning" borderRadius="md">
-                <AlertIcon />
-                <AlertDescription>reCAPTCHA não configurado neste ambiente.</AlertDescription>
-              </Alert>
-            )}
-          </Box>
+            </Box>
+          )}
 
           <Button type="submit" colorScheme="blue" mt={4} isDisabled={!isSubmitEnabled || isFormSubmitted} width="100%">
             Enviar

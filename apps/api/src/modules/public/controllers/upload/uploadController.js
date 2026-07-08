@@ -47,7 +47,8 @@ const uploadDocs = async (req, res) => {
       where: {
         sistemasServico: {
           sistemaId: parseInt(sistemaId),
-          servicoId: parseInt(servicoId)
+          servicoId: parseInt(servicoId),
+          cargoId: parseInt(cargoId)
         }
       },
       select: {
@@ -86,7 +87,8 @@ const uploadDocs = async (req, res) => {
       const sistemaServico = await prisma.sistemasServico.findFirst({
         where: {
           sistemaId: parseInt(sistemaId),
-          servicoId: parseInt(servicoId)
+          servicoId: parseInt(servicoId),
+          cargoId: parseInt(cargoId)
         }
       });
 

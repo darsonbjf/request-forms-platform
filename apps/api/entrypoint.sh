@@ -23,6 +23,7 @@ for var_name in \
   SECRET_KEY \
   RECAPTCHA_VERIFY_URL \
   ADMIN_PASSWORD \
+  SEED_DEMO_DATA \
   OTEL_EXPORTER_OTLP_ENDPOINT \
   OTEL_SERVICE_NAME; do
   load_secret_if_present "$var_name"
@@ -37,11 +38,11 @@ npx prisma generate
 echo "Aplicando migrations..."
 npx prisma migrate deploy
 
-if [ -n "${ADMIN_PASSWORD:-}" ]; then
-  echo "Executando seed administrativo..."
+if [ "${SEED_DEMO_DATA:-true}" != "false" ] || [ -n "${ADMIN_PASSWORD:-}" ]; then
+  echo "Executando seed da aplicacao..."
   node prisma/seed.js
 else
-  echo "ADMIN_PASSWORD não definida; seed administrativo ignorado."
+  echo "Seed da aplicacao ignorado."
 fi
 
 echo "Iniciando API..."

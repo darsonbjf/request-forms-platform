@@ -69,6 +69,16 @@ Serviços padrão:
 - API: `http://localhost:3001/forms`
 - PostgreSQL: `localhost:15432` no host, `postgres:5432` na rede Docker
 
+O ambiente demo sobe com catalogo inicial para os selects do formulario e com
+usuario administrativo:
+
+- Usuario: `admin`
+- Senha: valor de `ADMIN_PASSWORD`, por padrao `demo-admin-password`
+
+O reCAPTCHA fica desabilitado por padrao na demo local. Para ativa-lo, informe
+uma chave publica valida em `VITE_RECAPTCHA_SITE_KEY` e a chave privada
+correspondente em `SECRET_KEY`.
+
 ## Execução Sem Docker
 
 Backend:
@@ -134,6 +144,8 @@ Com `API_PREFIX=/forms`, a API expõe:
 - `DATABASE_URL`: conexão PostgreSQL usada pelo Prisma.
 - `JWT_SECRET`: chave de assinatura dos tokens do painel administrativo.
 - `ADMIN_PASSWORD`: senha inicial usada pelo seed opcional.
+- `SEED_DEMO_DATA`: quando `true`, popula catalogos demonstrativos do
+  formulario.
 - `VITE_BASE_URL`: URL base da API usada pelos frontends.
 - `VITE_API_PREFIX`: prefixo das rotas da API, padrão `/forms`.
 - `VITE_RECAPTCHA_SITE_KEY`: chave pública do reCAPTCHA.
