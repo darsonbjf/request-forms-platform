@@ -67,7 +67,7 @@ Serviços padrão:
 - Frontend público: `http://localhost:5173`
 - Painel admin: `http://localhost:5174`
 - API: `http://localhost:3001/forms`
-- PostgreSQL: `localhost:5432`
+- PostgreSQL: `localhost:15432` no host, `postgres:5432` na rede Docker
 
 ## Execução Sem Docker
 
